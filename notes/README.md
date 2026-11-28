@@ -20,11 +20,12 @@ The notes support the builds; they are not a reading assignment. When your code 
 | [L9 — Distributed training](09-distributed.md) | Collectives; DDP; loss normalization across ranks; ZeRO/FSDP; tensor, pipeline and expert parallelism; recovery | P13 |
 | [L10 — Frontier architectures](10-frontier.md) | MoE; linear attention; delta-rule memory and KDA; hybrids; long context; reading a frontier report | [Attention alternatives](../exercises/attention-alternatives/README.md), P14 |
 | [L11 — Research practice](11-research.md) | Bounded questions; baselines; frozen protocols; run manifests; claim ledgers; defending a result | P15a–P15c |
+| [L12 — Self-improvement loops](12-self-improvement.md) | RSI claims; harness versus weight updates; split roles and selection overfitting; pass@k and cost; verified self-training; automated training research; evaluator boundaries | [Self-improvement workshop](../exercises/self-improvement/README.md), P16–P17 |
+| [L13 — Interpretability](interpretability.md) (elective) | Residual stream; features and superposition; SAEs; lenses; J-lens; causal interventions; neuron steering sweeps | [Interpretability 01](../exercises/interpretability/README.md), [Interpretability 02](../exercises/interpretability/neuron-steering.md), P18 |
 | [Inference and serving](inference-serving.md) (elective) | Prefill/decode; KV memory; PagedAttention; prefix reuse; batching; serving metrics | [Inference 01](../exercises/inference/README.md) |
-| [Interpretability](interpretability.md) (elective) | Residual stream; features and superposition; SAEs; lenses; J-lens; causal interventions | [Interpretability 01](../exercises/interpretability/README.md) |
 
 ## Suggested order
 
-Follow the build, not the numbering. The current route is L2 attention → KV cache ([inference](inference-serving.md)) → multi-head attention → tiny decoder → training. Pull in [L0](00-foundations.md) and [L1](01-neural-learning.md) sections as each operation needs them. After that the main line is L3 → L4 → L5 → L6 → L7 → L11. L8 and L9 branch off after L3, and L10 is read alongside the later modules. The [roadmap](../course/ROADMAP.md#route-and-early-architecture-interest) lists the prerequisites.
+Follow the build, not the numbering. The current route is L2 attention → KV cache ([inference](inference-serving.md)) → multi-head attention → tiny decoder → training. Pull in [L0](00-foundations.md) and [L1](01-neural-learning.md) sections as each operation needs them. After that the main line is L3 → L4 → L5 → L6 → L7 → L11. L8 and L9 branch off after L3, L10 is read alongside the later modules, and L12 and the elective L13 branch off after L4. The [roadmap](../course/ROADMAP.md#route-and-early-architecture-interest) lists the prerequisites.
 
 Library defaults and APIs change between releases. Where a note describes TRL, PEFT or Transformers behavior, check it against the version pinned for your lab.

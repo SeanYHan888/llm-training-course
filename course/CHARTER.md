@@ -6,9 +6,9 @@ The course runs on independent mastery assessment, explicit idea placement and a
 
 Independently explain, implement, train, adapt, evaluate and debug small language models; read modern training reports with enough mathematical and systems understanding to identify what a result does and does not establish. Connect to the learner's prior work where it exists, without making any single method the only lens on training.
 
-Core outcomes: Python/PyTorch and relevant mathematics; neural learning and optimization; tokenization and decoder architecture; pretraining data and training loops; evaluation and experimental design; SFT and parameter-efficient adaptation; preference optimization and reward learning; policy-gradient/RLVR foundations; resource accounting, profiling and distributed-training reasoning; technical-report criticism and reproducible research.
+Core outcomes: Python/PyTorch and relevant mathematics; neural learning and optimization; tokenization and decoder architecture; pretraining data and training loops; evaluation and experimental design; SFT and parameter-efficient adaptation; preference optimization and reward learning; policy-gradient/RLVR foundations; resource accounting, profiling and distributed-training reasoning; technical-report criticism and reproducible research; bounded self-improvement loops over training recipes and weights, with the controls that make their gains credible.
 
-Advanced exposure includes MoE, attention alternatives, long context, multimodality, distillation and quantization. Full frontier-scale reproductions, every TRL algorithm, every CS336 assignment, and every model modality are optional specializations. The [roadmap](ROADMAP.md) specifies required depth.
+Interpreting a model's internal activations with controlled interventions is an elective milestone (L13). Advanced exposure includes MoE, attention alternatives, long context, multimodality, distillation and quantization. Full frontier-scale reproductions, every TRL algorithm, every CS336 assignment, and every model modality are optional specializations. The [roadmap](ROADMAP.md) specifies required depth.
 
 ## Workload
 

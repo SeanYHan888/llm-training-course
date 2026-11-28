@@ -23,6 +23,9 @@ The [schedule](SCHEDULE.md) budgets project work alongside reading and assessmen
 | P15a | L11 | Capstone question, frozen protocol and baseline | 6–9 |
 | P15b | L11 | One treatment/ablation and failure analysis | 6–9 |
 | P15c | L11 | Reproduction package and oral defense | 6–9 |
+| P16 | L12 | Bounded multi-generation recipe search on the learner's trainer with split roles, a generation ledger and an equal-budget control | 6–9 |
+| P17 | L12 | Verifier-filtered self-training on a toy task with a no-verifier arm, plus one self-improvement claim-ledger row | 6–9 |
+| P18 | L13 (elective) | Hooks and lens check on the learner's decoder, the same hooks ported to GPT-2 small for a neuron steering sweep with random-direction controls, and one audited neuron label from a published explorer | 6–9 |
 
 The bounded deliverable may be an intermediate component with its own tests/report. It is not a promise to complete a full Stanford assignment in nine hours. Start with a component whose immediate prerequisites can be demonstrated through a small attempt; teach missing foundations in context before dependent operations. P11 requires a working generation backend; P12's GPU claims require suitable hardware. CPU demonstrations retain narrower labels.
 
@@ -42,3 +45,23 @@ At 3 hours/week each stage takes about three weeks. Single-head attention can st
 Use the [workshop brief](../exercises/attention-alternatives/README.md) to specialize P14's existing attention-mechanism investigation. Budget nine focused hours: two and a half for linear attention, one for a parallel scan over the gated recurrence, two and a half for KDA, one for a K3 claim ledger and two for setup, review and repair. The nine hours are included in L10's 15–25 hours; broader report study and final defense use its remaining allocation.
 
 Entry evidence: working causal attention and KV-cache comparisons with explained shapes; use L2/L3 evidence for the report's training context. Begin with tiny fixed inputs and one head on CPU. At three hours/week the slice takes about three weeks; choose dates at activation after readiness. If prerequisites or repair exceed the budget, split the slice into separately bounded deliverables before activation. Full KDA layers, fused kernels and model training are outside this slice.
+
+## P16–P17 — Self-improvement loops
+
+Use the [workshop brief](../exercises/self-improvement/README.md). Each slice is budgeted at eight focused hours inside L12's 20–30; the rest covers the study note, repair and the milestone defense.
+
+P16 entry evidence: a reproducible small-corpus run (P05) and a frozen evaluation with a measured noise floor (P06). P17 entry evidence: a fine-tuning run on a dataset the learner assembled (P07–P08) and a tested verifier (P10). Both run on CPU with tiny models and a scripted proposer. A language-model proposer costs API money and needs its own authorization; GPU-scale automated research is outside these slices. **Capstone fold.** The L11 capstone is one of these loops, chosen at P15a activation. For the chosen loop the workshop components map onto the capstone slices and are not repeated as a separate P16 or P17:
+
+| Capstone slice | From the chosen loop |
+|---|---|
+| P15a — question, frozen protocol, baseline | Frozen harness and split roles; baseline and noise floor (P16) or task, verifier and seed model (P17) |
+| P15b — treatment and failure analysis | The loop itself and its control arms; the selection–test gap or per-difficulty analysis |
+| P15c — reproduction package and defense | Ledger, manifest and a fresh variation; defends L11 and the loop's L12 criteria together |
+
+The other loop remains an eight-hour standalone slice. The capstone keeps its full P15 budget and rubric; the fold removes about eight hours of duplicated loop work from the course total.
+
+## P18 — Neuron steering investigation
+
+Elective: P18 and L13 are outside the core forecast. Use the [workshop brief](../exercises/interpretability/neuron-steering.md). Budget nine focused hours: two for activation hooks, a lens check and a steering-equivalence check on the learner's decoder, one for porting them to GPT-2 small, one and a half for per-neuron activation statistics and top contexts, two for a steering sweep with random-direction controls, one and a half for auditing one neuron label in [neuron-explorer](https://github.com/lyramakesmusic/neuron-explorer/tree/7ec363d2d9686802a1b4aa7c6d8a2627b1759159) and one for setup, review and repair. The nine hours are included in L13's 15–25 hours; reading-level SAE/J-lens work and the milestone defense use the rest.
+
+Entry evidence: a working decoder (P04) for the first component and L4 comparison habits for the sweep. Everything runs on CPU; pin the `transformers` version and GPT-2 revision at activation. Loading Qwen3.5-4B in the explorer is optional and depends on local memory; the explorer's GPU sweep is outside this slice. At three hours/week the slice takes about three weeks; choose dates at activation after readiness.

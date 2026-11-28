@@ -27,13 +27,13 @@ Long-range sequence follows the roadmap; only the active project receives lesson
 
 ## Duration forecast
 
-The roadmap estimates 233–391 focused core hours before diagnostic credit or extra remediation. Duration is total hours divided by your weekly pace:
+The roadmap estimates 245–413 focused core hours before diagnostic credit or extra remediation. The elective L13 (15–25 hours) is not included. Duration is total hours divided by your weekly pace:
 
 | Core hours/week | Arithmetic duration |
 |---:|---|
-| 5 | About 47–79 weeks |
-| 8 | About 30–49 weeks |
-| 10 | About 24–40 weeks |
-| 15 | About 16–27 weeks |
+| 5 | About 49–83 weeks |
+| 8 | About 31–52 weeks |
+| 10 | About 25–42 weeks |
+| 15 | About 17–28 weeks |
 
 These are arithmetic, not promised completion dates. Count a substituted exercise once. Remediation, holidays and hardware delays lengthen the course; verified prior knowledge shortens it. Reforecast from actual hours after the first completed project.

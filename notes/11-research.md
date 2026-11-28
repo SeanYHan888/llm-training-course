@@ -4,6 +4,8 @@
 
 This module turns everything earlier into one small piece of research you can defend. The goal is not a big result; it is a *narrow, true* result: a bounded question, a fair baseline and treatment, an evaluation fixed before you look, a run anyone can reproduce within a stated budget, an honest account of what failed, and a conclusion no larger than the evidence. The same skills let you read a frontier technical report and say precisely which of its claims its evidence supports. Acceptance criteria come from [the assessment rubric](../course/ASSESSMENT.md), especially [run evidence](../course/ASSESSMENT.md#run-evidence) and [capstone acceptance](../course/ASSESSMENT.md#capstone-acceptance).
 
+The capstone in this course is planned around one [L12 self-improvement loop](12-self-improvement.md): the loop-versus-control comparison is the treatment, and the loop's split roles and budget are the frozen protocol. Everything below applies unchanged.
+
 ## What you should be able to do
 
 - Turn a vague question into a falsifiable hypothesis with a prediction, a metric and a budget.

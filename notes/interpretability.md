@@ -1,6 +1,6 @@
 # Interpretability
 
-> **Elective** · related milestones: [L1](../course/ROADMAP.md#milestones), [L2](../course/ROADMAP.md#milestones), [L4](../course/ROADMAP.md#milestones) · **Builds:** [Interpretability 01](../exercises/interpretability/README.md) (feature sketch and J-lens observation note), companion to [Inference 01](../exercises/inference/README.md) · **Prerequisites:** [L1](01-neural-learning.md) vectors, activations and logits; [L2](02-transformer.md) residual blocks and the output head; [L4](04-evaluation.md) controlled comparisons
+> **Elective milestone:** [L13](../course/ROADMAP.md#milestones) · related milestones: [L1](../course/ROADMAP.md#milestones), [L2](../course/ROADMAP.md#milestones), [L4](../course/ROADMAP.md#milestones) · **Builds:** [Interpretability 01](../exercises/interpretability/README.md) (feature sketch and J-lens observation note), companion to [Inference 01](../exercises/inference/README.md); [Interpretability 02](../exercises/interpretability/neuron-steering.md) (P18 neuron steering investigation) · **Prerequisites:** [L1](01-neural-learning.md) vectors, activations and logits; [L2](02-transformer.md) residual blocks and the output head; [L4](04-evaluation.md) controlled comparisons
 
 Interpretability asks what information a trained model represents internally and how that information produces its outputs. For someone learning to train models, it is useful twice over: it turns "the loss went down" into questions about what was learned, and it is a strict school in evidence — most interpretability mistakes are claims that outrun their experiments. This note introduces the main objects (residual stream, neurons, features, sparse-autoencoder latents, lens readouts) and, just as importantly, which experiments support which kinds of claim.
 
@@ -12,6 +12,7 @@ Interpretability asks what information a trained model represents internally and
 - Write the sparse-autoencoder objective, explain the sparsity penalty, reconstruction error and dead latents, and explain why a latent's label is a hypothesis.
 - Explain what the **logit lens** and **tuned lens** compute, and describe the J-lens/J-space at the level stated in the course's sources, deferring details to the paper.
 - Distinguish **correlational** evidence (probes, activating examples, lens readouts) from **causal** evidence (activation patching, ablation, steering), and match each kind of claim to the evidence it needs.
+- Steer a single MLP neuron through its down-projection column, express the dose relative to the residual norm, and judge the effect against **random-direction controls**.
 
 ## Core ideas
 
@@ -203,6 +204,41 @@ Pitfalls that make interventions misleading:
 
 This table is L4 experimental judgment applied inside the model: baselines, controls, multiple inputs and an explicit statement of scope.
 
+### 9. Neuron steering sweeps
+
+§7 steers along a feature direction $u$. A single MLP neuron gives you such a direction for free. Write the MLP as $h = \sigma(\cdot) \in \mathbb{R}^{d_{ff}}$ followed by $m = W_{\text{down}}\, h$ with $W_{\text{down}} \in \mathbb{R}^{d \times d_{ff}}$ (for a gated MLP, $h$ is the product of the gate and the up-projection). Neuron $n$ contributes $h_n\, w_n$ to the residual stream, where $w_n$ is column $n$ of $W_{\text{down}}$. So
+
+$$h_n \leftarrow h_n + \delta \quad\Longleftrightarrow\quad m \leftarrow m + \delta\, w_n,$$
+
+as long as nothing nonlinear sits between the down-projection and the residual addition. Check this equivalence on your own model before relying on it.
+
+A neuron therefore has two sides, and they need different evidence:
+
+| Side | Question | How to look | Kind of evidence |
+|---|---|---|---|
+| Read | What makes $h_n$ large (or very negative)? | Activation extremes and top contexts over a corpus, split by sign | Correlational |
+| Write, direct path | Which tokens does $w_n$ point toward? | $W_U\, w_n$, ignoring the final norm | A readout of the weights; no later layer involved |
+| Write, total effect | What changes when $h_n$ is pushed? | Next-token log-probability shift and KL against the unsteered run; steered generations | Causal, for that prompt and dose |
+
+The two write rows can disagree, because later layers react to the push. The read and write sides can disagree as well: a neuron that is never the loudest on web text can still change behavior when pushed. That is the argument for steering every neuron instead of ranking by activation alone.
+
+**Dose.** Compare pushes by their size relative to the residual stream, $\rho = \lVert \delta\, w_n \rVert / \lVert x \rVert$, using the median residual norm leaving that layer. A dose in units of the neuron's own maximum activation is not comparable across neurons, and that maximum grows with the size of the corpus used to measure it.
+
+**Random-direction controls.** Any push of size $\rho$ changes the output, and a large enough push breaks generation whatever its direction. Push along random directions with the same norm, under the same prompts and decoding, and report where the neuron falls in the control distribution. One control is an anecdote; use many.
+
+Worked example ($d = 3$). Let $w_n = (0.6, 0, 0.8)$ with norm 1, median residual norm 5 and dose $\rho = 0.5$, so $\delta = 2.5$ and the push is $(1.5, 0, 2.0)$. With unembedding rows $u_A = (1, 0, 1)$ and $u_B = (0, 1, 0)$ and the final norm ignored:
+
+| Push | $\Delta z_A$ | $\Delta z_B$ |
+|---|---|---|
+| Neuron: $2.5\, w_n$ | $3.5$ | $0$ |
+| Control: $2.5 \cdot (0, 1, 0)$ | $0$ | $2.5$ |
+
+The control moves a logit too. The claim "this neuron promotes token A" rests on the neuron's effect being unusual among many controls and holding across prompts and doses, not on $\Delta z_A$ being nonzero.
+
+**Ablating a neuron is not the same as removing its direction.** Setting $h_n = 0$ removes one neuron's contribution. Projecting $w_n$ out of the MLP output also removes whatever every other neuron wrote along $w_n$. State which intervention you ran.
+
+In code: [Interpretability 02](../exercises/interpretability/neuron-steering.md) asks you to build these checks on your own decoder, run the sweep on GPT-2 small and then audit one neuron in [neuron-explorer](https://github.com/lyramakesmusic/neuron-explorer/tree/7ec363d2d9686802a1b4aa7c6d8a2627b1759159), which runs this design over every MLP neuron of a layer in Qwen3.5-4B. Its results are author-reported for that model.
+
 ## Common failures
 
 | Symptom | Likely cause | How to check |
@@ -214,6 +250,9 @@ This table is L4 experimental judgment applied inside the model: baselines, cont
 | Many dead latents | $\lambda$ too large, poor initialization, or too few training activations | Track fraction of latents that never fire over a fixed sample |
 | Latent label fails on new text | Labeled only from top activations | Look at mid-range activations and at inputs that should but do not activate it |
 | Ablation shows "no effect" | Compensation by later layers, or wrong metric | Patch instead of ablate; use a logit-difference metric; check intermediate layers |
+| Steered text changes, so the neuron is declared meaningful | No random-direction control; any push that size changes the text | Push random directions of matched norm and report the neuron's rank among them |
+| Every neuron "breaks" the model at the same dose | Dose is too large relative to the residual norm | Express the push as a fraction of the median residual norm and sweep downward |
+| Steering through the neuron and through its column give different outputs | A scale or nonlinearity sits after the down-projection, or the hook is at the wrong site | Compare the two on one prompt at the first generated token |
 | Demo result treated as your finding | Precomputed, author-reported output | Label it demo-provided; state what you would need to reproduce it |
 
 ## Check yourself
@@ -228,6 +267,9 @@ This table is L4 experimental judgment applied inside the model: baselines, cont
 8. For the J-lens Multi-Hop Reasoning example, write down: the prompt, the layer/position you viewed, the readout, the baseline answer, and the changed output after the published intervention. Then give one control and one alternative explanation.
 9. Why might zero-ablation overstate a component's importance, and how would resample ablation change the result?
 10. Design a steering experiment for a direction of your choice: what $\alpha$ values, what inputs, what metric, and what would count as collateral damage?
+11. For your decoder, write the tensor shapes of the MLP hidden activation and of $W_{\text{down}}$. Which slice is neuron $n$'s write direction?
+12. A neuron's strongest contexts are all about dates, but pushing it changes punctuation. Give two explanations and one experiment that separates them.
+13. You steer 50 neurons at one dose and 10 look "interpretable". What must you know about random directions before reporting that number?
 
 ## Going deeper
 
@@ -252,3 +294,4 @@ This table is L4 experimental judgment applied inside the model: baselines, cont
 | [Wang et al., Interpretability in the Wild (2022)](https://arxiv.org/abs/2211.00593) | Method and faithfulness evaluation (optional) | A circuit claim with explicit tests |
 | [Heimersheim & Nanda, How to use and interpret activation patching (2024)](https://arxiv.org/abs/2404.15255) | Whole note (optional) | Practical guidance on patching metrics and pitfalls |
 | [Turner et al., Steering Language Models With Activation Engineering (2023)](https://arxiv.org/abs/2308.10248) | §3 (how ActAdd works) and the limitations discussion in §5 (optional) | Activation-addition steering |
+| [neuron-explorer at commit `7ec363d`](https://github.com/lyramakesmusic/neuron-explorer/tree/7ec363d2d9686802a1b4aa7c6d8a2627b1759159) | README; `research_log.md` (dose calibration and controls); `explorer/agent_methodology.md` (optional) | A steering sweep over every MLP neuron of a layer, ranked against random-direction controls; author-reported for Qwen3.5-4B |

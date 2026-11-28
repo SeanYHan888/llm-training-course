@@ -1,6 +1,6 @@
 # Course syllabus and module boundaries
 
-This is a personal course with graduate-level expectations for mathematical reasoning, implementation, experimental evaluation and defense. The [charter](CHARTER.md) defines authority and workload; the [roadmap](ROADMAP.md) defines the required outcomes, prerequisite graph and stable L0–L11 milestone IDs. Each row below describes the instruction supporting its corresponding milestone. A module can require several bounded projects.
+This is a personal course with graduate-level expectations for mathematical reasoning, implementation, experimental evaluation and defense. The [charter](CHARTER.md) defines authority and workload; the [roadmap](ROADMAP.md) defines the required outcomes, prerequisite graph and stable L0–L13 milestone IDs. Each row below describes the instruction supporting its corresponding milestone. A module can require several bounded projects.
 
 ## Modules
 
@@ -19,7 +19,9 @@ Each module has an in-repo [study note](../notes/README.md) that explains its co
 | L8 — Efficiency | Memory/FLOP accounting, profiling, precision and correctness-preserving optimization. Full custom-kernel implementation is optional. | CS336 systems selections; relevant PyTorch performance references selected at activation | P12; distinguish measured GPU results from CPU illustrations |
 | L9 — Distribution | Synchronization, normalization, sharding, parallelism and restart correctness. Production multihost operation is optional. | CS336 distributed-training selections; pinned PyTorch/Accelerate/FSDP/DeepSpeed references as applicable | P13; equivalence and failure explanation |
 | L10 — Frontier reports | Build tiny linear attention and Kimi KDA recurrences; compare memory and audit K3 claims, including MoE, long context and multimodal objectives. | [Attention alternatives workshop](../exercises/attention-alternatives/README.md); linear-attention paper, Kimi Linear v2 and Kimi K3 v2 | P14: recurrence checks and K3 claim ledger; final defense after relevant L7–L9 criteria |
-| L11 — Research defense | Integrate learned methods into one bounded question, baseline/treatment and reproducible conclusion. Publication is a separate decision. | Relevant methods and evaluation references from the chosen question | P15a–P15c |
+| L11 — Research defense | Integrate learned methods into one bounded question, baseline/treatment and reproducible conclusion. Publication is a separate decision. | Relevant methods and evaluation references from the chosen question | P15a–P15c, built around one L12 loop |
+| L12 — Self-improvement loops | Build and evaluate loops that improve a training recipe or a model's weights over generations; separate real gain from selection, leakage and verifier error. Agent-harness evolution is read, not built. | [Self-improvement workshop](../exercises/self-improvement/README.md); RSI survey, PostTrainBench, autoresearch; holdout-reuse and self-training papers | P16–P17 (one of them delivered through the P15 capstone): generation ledgers, equal-budget control, no-verifier arm and one claim-ledger row |
+| L13 — Interpretability (elective) | Instrument a model's activations; separate what a neuron responds to from what it writes; test a label with dose sweeps, random-direction controls and ablation. Training SAEs and circuit discovery are optional. | [Interpretability note](../notes/interpretability.md); [neuron-steering workshop](../exercises/interpretability/neuron-steering.md); neuron-explorer at a pinned commit; selected SAE and J-lens sources | P18; [Interpretability 01](../exercises/interpretability/README.md) supplies reading-level SAE/J-lens evidence, counted once |
 
 The [project catalog](PROJECTS.md) owns deliverables and effort estimates. Its projects contribute evidence; finishing a project does not automatically pass every associated milestone. Assessment also covers required criteria absent from that project's artifact.
 
@@ -52,6 +54,8 @@ This route can weave L0/L1 foundations into L2 construction. Resolve the prerequ
 
 Student ideas can change the example, dataset, project or elective investigation through [idea intake](IDEAS.md). Required capabilities and prerequisites remain visible. For example, a chatbot fine-tuning experiment may supply L5 evidence; its billing and authentication work belongs in another project. A relevant topic with missing prerequisites can have an early bounded overview and a later technical investigation.
 
-## Selected exploration — internal representations
+## Internal representations — elective L13 route
 
-[Interpretability 01](../exercises/interpretability/README.md) is a two-hour conceptual companion to [Inference 01](../exercises/inference/README.md): neurons and distributed features, SAE latents, J-space/J-lens readouts, and causal-intervention limits. It connects L1/L2 concepts with L4 experimental judgment; full mechanistic interpretability remains optional. Exact tasks and dates belong to the learner's tracker.
+[Interpretability 01](../exercises/interpretability/README.md) is a two-hour conceptual companion to [Inference 01](../exercises/inference/README.md): neurons and distributed features, SAE latents, J-space/J-lens readouts, and causal-intervention limits. It connects L1/L2 concepts with L4 experimental judgment and now supplies L13's reading-level evidence, counted once.
+
+[Interpretability 02](../exercises/interpretability/neuron-steering.md) is the elective L13 build (P18): hooks and a lens check on the learner's decoder, the same hooks ported to GPT-2 small for a neuron steering sweep with random-direction controls, and an audit of one neuron label in neuron-explorer. Training SAEs, circuit discovery and full-model sweeps remain optional. Exact tasks and dates belong to the learner's tracker.

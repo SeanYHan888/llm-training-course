@@ -26,8 +26,9 @@ By the end you should be able to explain what a language model computes, train a
 | L9 Distributed training | [09-distributed](notes/09-distributed.md) | P13 |
 | L10 Frontier architectures | [10-frontier](notes/10-frontier.md) | [Attention alternatives](exercises/attention-alternatives/README.md), P14 |
 | L11 Research practice | [11-research](notes/11-research.md) | P15a–P15c capstone |
+| L12 Self-improvement loops | [12-self-improvement](notes/12-self-improvement.md) | [Self-improvement workshop](exercises/self-improvement/README.md), P16–P17 |
+| L13 Interpretability (elective) | [interpretability](notes/interpretability.md) | [Interpretability 01](exercises/interpretability/README.md), [Interpretability 02: neuron steering](exercises/interpretability/neuron-steering.md), P18 |
 | Elective: inference | [inference-serving](notes/inference-serving.md) | [Inference 01 labs](exercises/inference/README.md) |
-| Elective: interpretability | [interpretability](notes/interpretability.md) | [Interpretability 01](exercises/interpretability/README.md) |
 
 Milestone outcomes and prerequisites are in the [roadmap](course/ROADMAP.md); project deliverables are in the [project catalog](course/PROJECTS.md).
 

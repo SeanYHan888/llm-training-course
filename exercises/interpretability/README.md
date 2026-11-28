@@ -2,6 +2,8 @@
 
 Prepared October 3, 2026; revised October 6 for visual investigation first. A **two-hour conceptual exploration** within [Inference 01](../inference/README.md), not an additional project or a full mechanistic-interpretability course. Your progress tracker owns dates, tasks, actual time and learner evidence.
 
+Since November 28, 2026 the course has an elective interpretability milestone, [L13](../../course/ROADMAP.md#milestones). This exploration supplies its reading-level SAE and J-lens evidence, counted once; the hands-on build is [Interpretability 02](neuron-steering.md).
+
 ## Question and boundaries
 
 What can we learn about the representations used during inference, and what evidence would establish that a representation affects an answer?
