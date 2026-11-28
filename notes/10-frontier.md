@@ -140,6 +140,26 @@ A **gate** multiplies the state by a retention factor before (or as part of) eac
 
 A scalar decay $\alpha$ shrinks a write's contribution by $\alpha^n$ after $n$ steps: with $\alpha = 0.9$, to 0.35 after 10 steps and 0.005 after 50 — a memory horizon of roughly $1/(1 - \alpha) = 10$ tokens. Channel-wise decay lets some key channels hold information for long spans ($\alpha = 0.99$, horizon ≈ 100) while others refresh quickly ($\alpha = 0.5$, horizon ≈ 2), all in the same head. Data-dependent gates are computed from the current token, so the model can decide when to forget.
 
+#### Parallel scan over a gated recurrence
+
+Every update in the table except the delta-rule rows has the form $S_t = a_t \odot S_{t-1} + b_t$, with $b_t = k_t v_t^\top$ and $a_t$ broadcast over the value dimension. One step is the pair $(a_t, b_t)$. Applying $(a_1, b_1)$ and then $(a_2, b_2)$ gives
+
+$$(a_2, b_2) \circ (a_1, b_1) = (a_2 \odot a_1,\; a_2 \odot b_1 + b_2).$$
+
+This combine is **associative**: $(x \circ y) \circ z = x \circ (y \circ z)$. Pairs can therefore be grouped in any order, as in a tree, while keeping their sequence order. All $T$ prefix states can be computed in $O(\log T)$ rounds rather than $T$ sequential steps. This is a **parallel prefix scan**. When every $a_t = 1$ the combine is ordinary addition and the scan is a prefix sum, which is the plain linear-attention state of §2.
+
+**Worked example (scalars).** $a = [0.5, 0.5, 2]$, $b = [1, 2, 3]$, $S_0 = 0$.
+
+| Order | Computation | $S_3$ |
+|---|---|---|
+| Sequential | $S_1 = 1$, $S_2 = 0.5 + 2 = 2.5$, $S_3 = 2 \cdot 2.5 + 3$ | 8 |
+| Left grouping | $(2, 3) \circ \big[(0.5, 2) \circ (0.5, 1)\big] = (2, 3) \circ (0.25, 2.5) = (0.5, 8)$ | 8 |
+| Right grouping | $\big[(2, 3) \circ (0.5, 2)\big] \circ (0.5, 1) = (1, 7) \circ (0.5, 1) = (0.5, 8)$ | 8 |
+
+The second component of the composed pair is the state, because $S_0 = 0$. The first component is the total retention since the start.
+
+**Where it stops paying.** In the delta-rule rows, $a_t$ is the full matrix $I - \beta_t k_t k_t^\top$ (times a decay for gated forms and KDA). Combining two steps then multiplies `[d_k, d_k]` matrices: $O(d_k^3)$ work and $O(d_k^2)$ storage per partial result instead of $O(d_k)$. The algebra is still associative; the cost is the problem. DeltaNet-style and KDA kernels therefore use chunkwise algorithms with structured transition matrices instead (see the Kimi Linear paper). A scan over elementwise operations also cannot use matrix-multiply units, which is one reason chunkwise matmul forms are preferred even for diagonal gates. For GPU kernel detail, see the [L8 notes on memory-bound kernels](08-efficiency.md#going-deeper).
+
 ### 6. Kimi Delta Attention (KDA)
 
 KDA is described in **Kimi Linear** (arXiv 2510.26692, version v2 is the course's pinned reference). Following the course's [workshop brief](../exercises/attention-alternatives/README.md), read it in three steps: additive memory, the delta-rule correction (Kimi Linear §2.2), then **fine-grained, channel-wise retention** (§3). In the terms of §5, KDA is a gated delta rule whose retention gate acts per key channel instead of as one scalar per head. Schematically, in this note's orientation:
@@ -294,10 +314,13 @@ A recipe result ("our schedule improved the final model") is a different kind of
 | [Schlag, Irie and Schmidhuber, Linear Transformers Are Secretly Fast Weight Programmers (2021)](https://arxiv.org/abs/2102.11174) | Sections on the delta-rule update | Memory capacity and the delta rule |
 | [Yang et al., Parallelizing Linear Transformers with the Delta Rule over Sequence Length (2024)](https://arxiv.org/abs/2406.06484) | Background on DeltaNet; chunkwise form (optional) | Modern delta-rule layers and their training form |
 | [Yang et al., Gated Linear Attention Transformers (2023)](https://arxiv.org/abs/2312.06635) | Gating section | Channel-wise decay |
+| [Martin and Cundy, Parallelizing Linear Recurrent Neural Nets Over Sequence Length (2018)](https://arxiv.org/abs/1709.04057) | Parallel linear recurrence section | Associative scan applied to linear recurrences |
+| [Blelloch, Prefix Sums and Their Applications (1993)](https://www.cs.cmu.edu/~guyb/papers/Ble93.pdf) | §1 and the up-sweep/down-sweep scan (optional) | The work-efficient scan algorithm |
 | [Yang, Kautz and Hatamizadeh, Gated Delta Networks (2024)](https://arxiv.org/abs/2412.06464) | Gated delta rule | Combining decay with the delta correction |
 | [Kimi Linear v2](https://arxiv.org/html/2510.26692v2) | §2.2 delta-rule foundations, §3 fine-grained gating, [§4 hybrid architecture](https://arxiv.org/html/2510.26692v2#S4) | The KDA mechanism (P14 reference) |
 | [Kimi Linear repository](https://github.com/MoonshotAI/Kimi-Linear) | Optional, unpinned | Implementation route for later scope |
 | [Kimi K3 v2](https://arxiv.org/html/2607.24653v2) | [§2.1](https://arxiv.org/html/2607.24653v2#S2.SS1), [§2.1.1 eq. (1)](https://arxiv.org/html/2607.24653v2#S2.SS1.SSS1), then §3–§6 as the course reaches them | The claim-ledger case study; [arXiv record](https://arxiv.org/abs/2607.24653) |
+| [Thinking Machines Lab, Introducing Inkling 2 Small (Nov 2026)](https://thinkingmachines.ai/news/inkling-2-small/) and [Model Card](https://thinkingmachines.ai/model-card/inkling-2-small/) | §2 model properties, §4 training, §5 evaluations (optional) | Companion frontier case study to Kimi K3 (594B-A17B MoE, SWA:FA, Block AttnRes, 4-bit MoE training, mixed RL and customizability evals); author-reported |
 | [Lieber et al., Jamba (2024)](https://arxiv.org/abs/2403.19887) | Architecture section (optional) | Another hybrid layout (state-space + attention + MoE) |
 | [Su et al., RoFormer (2021)](https://arxiv.org/abs/2104.09864) | RoPE derivation | The rotation and its relative-position property |
 | [Chen et al., Extending Context Window via Positional Interpolation (2023)](https://arxiv.org/abs/2306.15595) | §2 Method | Position interpolation |

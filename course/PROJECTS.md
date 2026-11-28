@@ -39,6 +39,6 @@ At 3 hours/week each stage takes about three weeks. Single-head attention can st
 
 ## P14 — Linear attention, Kimi KDA and K3
 
-Use the [workshop brief](../exercises/attention-alternatives/README.md) to specialize P14's existing attention-mechanism investigation. Budget nine focused hours: three for linear attention, three for KDA, one for a K3 claim ledger and two for setup, review and repair. The nine hours are included in L10's 15–25 hours; broader report study and final defense use its remaining allocation.
+Use the [workshop brief](../exercises/attention-alternatives/README.md) to specialize P14's existing attention-mechanism investigation. Budget nine focused hours: two and a half for linear attention, one for a parallel scan over the gated recurrence, two and a half for KDA, one for a K3 claim ledger and two for setup, review and repair. The nine hours are included in L10's 15–25 hours; broader report study and final defense use its remaining allocation.
 
 Entry evidence: working causal attention and KV-cache comparisons with explained shapes; use L2/L3 evidence for the report's training context. Begin with tiny fixed inputs and one head on CPU. At three hours/week the slice takes about three weeks; choose dates at activation after readiness. If prerequisites or repair exceed the budget, split the slice into separately bounded deliverables before activation. Full KDA layers, fused kernels and model training are outside this slice.

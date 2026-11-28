@@ -377,6 +377,8 @@ Train loss is noisy because each batch differs; smooth it for reading but keep t
 | [Accurate, Large Minibatch SGD](https://arxiv.org/abs/1706.02677) (Goyal et al.) | Warmup section | Why warmup helps large steps (optional) |
 | [Training Compute-Optimal LLMs](https://arxiv.org/abs/2203.15556) (Hoffmann et al.) | Appendix B (optimal cosine cycle length) and Figure A1 | Schedule length must match run length |
 | [Scaling Laws and Compute-Optimal Training Beyond Fixed Training Durations](https://arxiv.org/abs/2405.18392) (Hägele et al.) | Warmup–stable–decay sections | Alternative schedule (optional) |
+| [Overtrained Language Models Are Harder to Fine-Tune](https://proceedings.mlr.press/v267/springer25a.html) (Springer et al., ICML 2025) | Controlled overtraining experiments and parameter-sensitivity analysis (optional) | Shows why prolonged pretraining can degrade downstream fine-tuning ("catastrophic overtraining") |
+| [Sharpness-Aware Pretraining Mitigates Catastrophic Forgetting](https://arxiv.org/abs/2605.02105v1) (Watts et al., ICML 2026, v1) | SAM, large learning rate and shortened annealing interventions (optional) | Connects flatter pretraining minima to lower forgetting under fine-tuning and quantization |
 | [PyTorch reproducibility](https://docs.pytorch.org/docs/stable/notes/randomness.html) | Whole page | What seeds and deterministic modes do |
 | [Saving and loading models](https://docs.pytorch.org/tutorials/beginner/saving_loading_models.html) | General checkpoint section | Checkpoint containers |
 | [A Recipe for Training Neural Networks](http://karpathy.github.io/2019/04/25/recipe/) (Karpathy) | Whole post | Overfit-one-batch and other debugging habits |

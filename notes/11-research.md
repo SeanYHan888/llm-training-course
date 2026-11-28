@@ -250,4 +250,5 @@ For the running example, a well-formed limit would be: "this does not show that 
 | [Model Cards for Model Reporting](https://arxiv.org/abs/1810.03993) (Mitchell et al.) | Card sections | Template for documenting a trained artifact (optional) |
 | [Lessons from the Trenches on Reproducible Evaluation of Language Models](https://arxiv.org/abs/2405.14782) (Biderman et al.) | Recommendations | Evaluation reproducibility specifically for LMs |
 | [Kimi K3: Open Frontier Intelligence, v2](https://arxiv.org/html/2607.24653v2) (Kimi Team) | §2.1 first; §3–§6 on later revisits | Frontier-report case for the claim ledger |
+| [Inkling 2 Small Model Card](https://thinkingmachines.ai/model-card/inkling-2-small/) (Thinking Machines Lab, Nov 2026) | §2, §4–§7 (optional) | Companion frontier case study for auditing omitted details (pretraining data recipe) and launch-blocking customizability evals |
 | [Attention alternatives workshop](../exercises/attention-alternatives/README.md) | K3 report thread and ledger fields | How the course applies the ledger to K3 |
