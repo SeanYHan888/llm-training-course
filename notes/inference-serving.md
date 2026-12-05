@@ -1,6 +1,6 @@
 # Inference and serving
 
-> **Elective** · related milestones: [L2](../course/ROADMAP.md#milestones), [L8](../course/ROADMAP.md#milestones), [L4](../course/ROADMAP.md#milestones) · **Builds:** [Inference 01](../exercises/inference/README.md) (Labs A–C), cached decoding in the [Transformer workshop](../exercises/transformer/README.md) · **Prerequisites:** [L2](02-transformer.md) attention and generation; [L8](08-efficiency.md) memory hierarchy helps but is not required
+> **Elective** · related milestones: [L2](../course/ROADMAP.md#milestones), [L8](../course/ROADMAP.md#milestones), [L4](../course/ROADMAP.md#milestones) · **Builds:** [Inference 01](../exercises/inference/README.md) (Labs A–C), [Inference 02](../exercises/inference/serving-engine.md) (your own small engine, P19), [Inference 03](../exercises/inference/engine-hands-on.md) (a production engine, P20), cached decoding in the [Transformer workshop](../exercises/transformer/README.md) · **Prerequisites:** [L2](02-transformer.md) attention and generation; [L8](08-efficiency.md) memory hierarchy helps but is not required
 
 Training runs a model once over many full sequences; serving runs it token by token for many unrelated users at once. Almost every serving technique — KV caching, paged memory, prefix reuse, continuous batching — exists because generation is a long chain of small steps that is limited by how fast memory can be read, not by arithmetic. This note builds that picture from first principles so you can reason about the Inference 01 labs, read the PagedAttention and SGLang papers, and judge serving benchmarks honestly.
 
@@ -12,6 +12,7 @@ Training runs a model once over many full sequences; serving runs it token by to
 - Distinguish per-request KV reuse, cross-request **prefix caching**, and whole-response caching; describe how a radix tree (SGLang's RadixAttention) finds reusable prefixes.
 - Explain **continuous batching** and **chunked prefill** and the latency/throughput trade-off they manage.
 - Define TTFT, inter-token latency, end-to-end latency and throughput, and design a measurement that does not mislead.
+- Name the parts of a serving engine, say which state each one owns, and find them in one production engine's documentation.
 - Place quantization, speculative decoding, FlashAttention-style kernels and structured output on a map: which bottleneck each one attacks.
 
 ## Core ideas
@@ -224,6 +225,39 @@ These are recognized here so you know which problem each solves; none is assigne
 | Structured / constrained output | Invalid outputs (e.g. malformed JSON) | At each step, mask logits of tokens that would violate a grammar or schema | Masking changes the distribution; tokenizer boundaries make grammar-to-token mapping nontrivial |
 | Distributed inference (tensor/pipeline parallel) | Model or cache too large for one device | Split weights and KV across devices | Communication per step; see L9 for the training-side versions |
 
+### 9. The parts of a serving engine
+
+Sections 1–7 describe mechanisms one at a time. An engine is those mechanisms wired into a loop that runs once per step:
+
+```text
+request ──> front end ──> waiting queue ──> scheduler ──> model runner ──> sampler ──> stream out
+            (tokenize)                        │   ▲           │
+                                              ▼   │           ▼
+                                          KV block manager <── writes K/V
+                                          (free list, block tables,
+                                           prefix index, ref counts)
+```
+
+| Part | Owns | Decides or does each step | Section |
+|---|---|---|---|
+| Front end | Connections, tokenizer, chat template | Turns a request into token ids and sampling settings; streams tokens back | §7 |
+| Waiting and running queues | Request state: prompt, tokens so far, position, finished or not | Nothing by themselves; the scheduler moves requests between them | §6 |
+| Scheduler | The step's batch | Which running requests decode, which waiting requests are admitted, how many prefill tokens fit this step, and who is preempted when memory runs out | §6 |
+| KV block manager | The block pool, free list, per-request block tables, reference counts, the prefix index | Allocates blocks for new tokens, finds reusable prefix blocks, frees or retains blocks when a request ends, evicts when the pool is full | §4, §5 |
+| Model runner | Weights and the forward pass | Builds the batch tensors and block tables, runs the model, writes new keys and values | §1–§3 |
+| Sampler | Sampling settings per request | Turns each row of logits into one token | [L2](02-transformer.md) |
+
+The scheduler and the block manager are plain bookkeeping on the CPU. The model runner is where the accelerator and its custom kernels sit. That split is why you can build and test the first two on a laptop with a tiny model ([Inference 02](../exercises/inference/serving-engine.md)) and still learn how a production engine is organized.
+
+**Where two engines document these parts** (read December 4, 2026; vLLM v0.34.0 and SGLang v1.0.0 were the latest releases; names move between releases):
+
+- **vLLM.** Its [architecture overview](https://docs.vllm.ai/en/stable/design/arch_overview.html) describes separate processes: an API server process for HTTP and tokenization, an engine core process that runs the scheduler and manages the KV cache, and one worker process per GPU that holds the weights and runs the forward pass through a model runner. It lists first-come-first-served and priority scheduling policies, and preemption that frees a running request's blocks and requeues it for recomputation. Its [prefix-caching design page](https://docs.vllm.ai/en/stable/design/prefix_caching/) describes the block pool, a free-block queue kept as a doubly linked list, and a map from block hash to block. Each full block's hash covers its parent block's hash, its own tokens and extra keys such as an adapter id or cache salt, and eviction takes the least recently used block from the head of the free queue.
+- **SGLang.** Its docs have no single architecture page. The [radix cache eviction page](https://docs.sglang.io/docs/advanced_features/radix_eviction_policy.md) describes a tree of cached KV prefixes whose evictable leaves are removed when the pool fills, least recently used first by default with other policies selectable. Its [router guide](https://docs.sglang.io/docs/advanced_features/dp_dpa_router_guide.md) describes a cache-aware routing policy across several workers: the router keeps a radix tree of each worker's cached prefixes and sends a request to the worker with the longest match. The cache-aware ordering of requests inside one server is described in the [paper](https://arxiv.org/html/2312.07104v2), §3.
+
+- **DeepInfer.** DeepSeek's [DeepInfer](https://github.com/deepseek-ai/DeepInfer/tree/68f0edbe7f273b2465303b014a5b763b0d3643df) is an engine released by a model lab for its own model. Its README says it began from vLLM, and its engine core keeps recognizable parts: a scheduler, a block allocator and block manager, and a sequence type, written in C++. Two of its listed features are the properties you test in Inference 02 by hand: *batch-invariant inference* (results identical across batch compositions) and *deterministic sampling*. Its [deployment Q&A](https://github.com/deepseek-ai/DeepInfer/blob/68f0edbe7f273b2465303b014a5b763b0d3643df/doc/inference_deployment_qa.md) describes what sits around an engine in a large service: separate deployments for prefill and decode, because the two phases load hardware differently (§1–§2), load balancers in front of each, and a storage system that keeps KV caches so that a later request can skip prefill (§5). The open release omits that cache system and the load balancers, so read the Q&A for the design and the code for the engine core. Its performance and scale figures are author-reported.
+
+The first two designs answer the same question — which stored keys and values can this request reuse — with a hash chain over fixed blocks in one case and a tree over token runs in the other. Section 5 compares what each can share.
+
 ## Common failures
 
 | Symptom | Likely cause | How to check |
@@ -271,3 +305,7 @@ These are recognized here so you know which problem each solves; none is assigne
 | [Frantar et al., GPTQ (2022)](https://arxiv.org/abs/2210.17323) | Introduction and method overview (optional) | A representative post-training weight-quantization method |
 | [Willard & Louf, Efficient Guided Generation for LLMs (2023)](https://arxiv.org/abs/2307.09702) | Introduction and method overview (optional) | Grammar/regex-constrained decoding via token masks |
 | [SGLang request tutorial](https://docs.sglang.io/docs/basic_usage/send_request) | One request example (optional) | Connects paper mechanisms to a current API; version-dependent |
+| [vLLM architecture overview](https://docs.vllm.ai/en/stable/design/arch_overview.html) and [prefix-caching design](https://docs.vllm.ai/en/stable/design/prefix_caching/) | Process architecture, scheduler; block pool and block hash | The parts of §9 in one production engine; match to your pinned release |
+| [vLLM production metrics](https://docs.vllm.ai/en/stable/usage/metrics/) | Latency and prefix-cache metric names | What the engine itself counts, for the Inference 03 experiments |
+| [SGLang radix cache eviction policies](https://docs.sglang.io/docs/advanced_features/radix_eviction_policy.md) | Whole page | How the current release manages the prefix tree under memory pressure |
+| [DeepInfer @ `68f0edb`](https://github.com/deepseek-ai/DeepInfer/tree/68f0edbe7f273b2465303b014a5b763b0d3643df) | README; the [deployment Q&A](https://github.com/deepseek-ai/DeepInfer/blob/68f0edbe7f273b2465303b014a5b763b0d3643df/doc/inference_deployment_qa.md) system overview | A model lab's production engine core, and why a large service separates prefill from decode; figures are author-reported |

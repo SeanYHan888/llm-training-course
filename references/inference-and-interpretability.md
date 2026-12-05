@@ -65,6 +65,35 @@ Keep the distinction explicit: **J-space** names the studied representations; **
 - Use: the audit component of [Interpretability 02](../exercises/interpretability/neuron-steering.md), after you have built the same checks on your own decoder. The brief lists what the repository ships and what needs a GPU sweep.
 - Label its results author-reported for one model. It does not train SAEs or use activation patching.
 
+## 7. Serving engines — P19/P20, outside the Inference 01 budget
+
+Read December 4, 2026. vLLM's latest release was v0.34.0 (November 16, 2026) and SGLang's was v1.0.0 (December 4, 2026). Pin a release at activation and match the documentation to it.
+
+**Engine documentation, for [Inference 03](../exercises/inference/engine-hands-on.md):**
+
+- vLLM: [quickstart](https://docs.vllm.ai/en/stable/getting_started/quickstart/), [installation](https://docs.vllm.ai/en/stable/getting_started/installation/), [architecture overview](https://docs.vllm.ai/en/stable/design/arch_overview.html), [prefix-caching design](https://docs.vllm.ai/en/stable/design/prefix_caching/) and [production metrics](https://docs.vllm.ai/en/stable/usage/metrics/).
+- SGLang: [install](https://docs.sglang.io/docs/get-started/install.md), [quickstart](https://docs.sglang.io/docs/get-started/quickstart.md), [radix cache eviction policies](https://docs.sglang.io/docs/advanced_features/radix_eviction_policy.md) and the [router guide](https://docs.sglang.io/docs/advanced_features/dp_dpa_router_guide.md).
+- Focus: which part of the engine owns which state, and which counters would confirm or refute a prediction about prefix reuse?
+
+**A production engine to read, not to run: [DeepInfer @ `68f0edb`](https://github.com/deepseek-ai/DeepInfer/tree/68f0edbe7f273b2465303b014a5b763b0d3643df)** (Apache-2.0; DeepSeek-AI; read December 4, 2026 at the commit of December 2, 2026)
+
+- What it is, in its README's words: the inference framework behind DeepSeek's production service, released with offline inference for one model, DeepSeek-V4.1-Flash. The README says it was originally built primarily on vLLM.
+- What the release leaves out, also per the README: a KV cache system, the disaggregation of vision encoding, prefill and decode into separate deployments, and load balancing across replicas. So it shows an engine core, not a whole service.
+- Hardware: the README lists NVIDIA SM100 GPUs and Huawei Ascend 950 NPUs, on Linux. It is not a laptop or single-GPU route, and nothing in the course asks you to run it.
+- Read: the [deployment Q&A](https://github.com/deepseek-ai/DeepInfer/blob/68f0edbe7f273b2465303b014a5b763b0d3643df/doc/inference_deployment_qa.md) for how a large service splits prefill from decode and why; then, for the [Inference 03](../exercises/inference/engine-hands-on.md) source map, the engine core under `csrc/engine/` (`scheduler.hpp`, `block_allocator.cpp`, `block_manager.hpp`, `sequence.hpp`) and `deepinfer/worker/`. Those paths come from the repository's file listing; the files were not read for this list.
+- Focus: which of your P19 components appear here under the same names, and which features in its README (batch-invariant inference, deterministic sampling) correspond to the token-for-token invariant you tested?
+- Label its throughput, cost and scale figures author-reported.
+
+**Small from-scratch engines, to compare with your own after [Inference 02](../exercises/inference/serving-engine.md).** Each is a complete implementation of what P19 asks you to write, so read them only after your component passes its checks.
+
+| Repository | What its README says it is | Runs on | Use |
+|---|---|---|---|
+| [nano-vllm @ `bb823b3`](https://github.com/GeeeekExplorer/nano-vllm/tree/bb823b3e06983d71485a8e1f23715ebd87d98ef8) (MIT) | A lightweight vLLM implementation built from scratch, about 1,200 lines of Python; offline generation only, with prefix caching, tensor parallelism and compilation | Depends on `flash-attn` and `triton`, which points to an NVIDIA GPU; the README states no hardware requirement | Read `engine/scheduler.py` and `engine/block_manager.py` beside your scheduler and paged store |
+| [mini-sglang @ `9a91cfa`](https://github.com/sgl-project/mini-sglang/tree/9a91cfafe754aa85daee49998176275667eb58f2) (MIT) | A compact implementation of SGLang, about 5,000 lines of Python, with a radix cache, chunked prefill and an OpenAI-compatible server | Linux with the NVIDIA CUDA toolkit; the README says macOS and Windows are not supported | Read its radix cache if you chose the tree design for prefix reuse |
+| [tiny-llm @ `d979564`](https://github.com/skyzh/tiny-llm/tree/d979564cf581c87d628971a66839413b745c516a) (Apache-2.0) | A course for building a small vLLM with Qwen on Apple silicon using MLX arrays; one week covers continuous batching and paged KV | Apple silicon | An alternative exercise sequence. The repository ships a reference solution, so it cannot serve as assessed work as it stands |
+
+The file names for nano-vllm come from its repository listing; their contents were not read for this list. Star counts and benchmark numbers in these READMEs are author-reported.
+
 ## Optional later — outside the current reading budget
 
 | Material | Start with | Purpose |

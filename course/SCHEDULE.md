@@ -27,7 +27,7 @@ Long-range sequence follows the roadmap; only the active project receives lesson
 
 ## Duration forecast
 
-The roadmap estimates 245–413 focused core hours before diagnostic credit or extra remediation. The elective L13 (15–25 hours) is not included. Duration is total hours divided by your weekly pace:
+The roadmap estimates 245–413 focused core hours before diagnostic credit or extra remediation. The elective L13 (15–25 hours) and the elective serving-engine projects P19–P20 (12–18 hours) are not included. Duration is total hours divided by your weekly pace:
 
 | Core hours/week | Arithmetic duration |
 |---:|---|

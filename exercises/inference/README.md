@@ -80,11 +80,13 @@ Use token-ID requests `[1,2,3,4,5,6]`, `[1,2,3,4,7,8]`, `[1,2,9,10]`, and `[11,1
 2. Spend 15 minutes drawing a shared-prefix tree for all four requests. Assume unlimited retained prefix capacity for this toy. Count reused and new prompt tokens in order, checking that they sum to total prompt tokens. Revisit this drawing during the SGLang practical block, using its selected figure/text to verify the mechanism.
 3. **Deferred optional follow-up:** draw a toy timeline: request A needs one prefill tick and three decode ticks; B arrives at tick 2 and needs one prefill tick and one decode tick. Compare processing requests serially with a policy that can admit B between A's decode steps. State your tick/capacity assumptions; this is conceptual scheduling, not a latency prediction.
 
-**Optional only:** translate one already-understood table into standard-library Python if the required work finishes early. Do not add trie implementation, eviction or reference counting to the completion criteria. A full allocator/prefix simulator is a later lab.
+**Optional only:** translate one already-understood table into standard-library Python if the required work finishes early. Do not add trie implementation, eviction or reference counting to the completion criteria. A full allocator/prefix simulator is a later lab: [Inference 02](serving-engine.md) (P19, added December 4, 2026).
 
 **Evidence:** block table and prefix counts; the scheduling sketch is deferred. As you explain them, distinguish per-request KV reuse, cross-request prefix reuse and whole-response caching. Never translate simulated reused tokens or timeline ticks into measured speedups.
 
 ## Lab D — Explore inference packages (deferred)
+
+Since December 4, 2026 this comparison and the optional engine experiment below are part of [Inference 03](engine-hands-on.md) (P20); do them there and count them once. The text is kept as the record of this slice's scope.
 
 **Time:** zero assigned minutes in the revised window; preserve this 60-minute option for a later slice. **Later option:** a small documentation comparison, with no installation. Spend 20 minutes on SGLang's request example, 20 on vLLM's prefix-cache explanation and 20 drawing the connection to the papers. MLX LM and llama.cpp remain optional links below, not assigned package studies.
 

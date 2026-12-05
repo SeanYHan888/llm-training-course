@@ -22,7 +22,8 @@ The notes support the builds; they are not a reading assignment. When your code 
 | [L11 — Research practice](11-research.md) | Bounded questions; baselines; frozen protocols; run manifests; claim ledgers; defending a result | P15a–P15c |
 | [L12 — Self-improvement loops](12-self-improvement.md) | RSI claims; harness versus weight updates; split roles and selection overfitting; pass@k and cost; verified self-training; automated training research; evaluator boundaries | [Self-improvement workshop](../exercises/self-improvement/README.md), P16–P17 |
 | [L13 — Interpretability](interpretability.md) (elective) | Residual stream; features and superposition; SAEs; lenses; J-lens; causal interventions; neuron steering sweeps | [Interpretability 01](../exercises/interpretability/README.md), [Interpretability 02](../exercises/interpretability/neuron-steering.md), P18 |
-| [Inference and serving](inference-serving.md) (elective) | Prefill/decode; KV memory; PagedAttention; prefix reuse; batching; serving metrics | [Inference 01](../exercises/inference/README.md) |
+| [Open-model architectures](model-architectures.md) (supports L10) | The shared decoder recipe; where the open model families differ; looped depth; attention designed around where the KV cache is stored; what a config file does and does not tell you; papers that describe each family's architecture | [Architecture 01](../exercises/architecture-survey/README.md) |
+| [Inference and serving](inference-serving.md) (elective) | Prefill/decode; KV memory; PagedAttention; prefix reuse; batching; serving metrics; the parts of a serving engine | [Inference 01](../exercises/inference/README.md), [Inference 02](../exercises/inference/serving-engine.md), [Inference 03](../exercises/inference/engine-hands-on.md), P19–P20 |
 
 ## Suggested order
 

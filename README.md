@@ -24,11 +24,11 @@ By the end you should be able to explain what a language model computes, train a
 | L7 Online RL | [07-online-rl](notes/07-online-rl.md) | P10–P11 |
 | L8 Efficiency | [08-efficiency](notes/08-efficiency.md) | P12 |
 | L9 Distributed training | [09-distributed](notes/09-distributed.md) | P13 |
-| L10 Frontier architectures | [10-frontier](notes/10-frontier.md) | [Attention alternatives](exercises/attention-alternatives/README.md), P14 |
+| L10 Frontier architectures | [10-frontier](notes/10-frontier.md), [model-architectures](notes/model-architectures.md) | [Attention alternatives](exercises/attention-alternatives/README.md), P14; [Architecture 01](exercises/architecture-survey/README.md) |
 | L11 Research practice | [11-research](notes/11-research.md) | P15a–P15c capstone |
 | L12 Self-improvement loops | [12-self-improvement](notes/12-self-improvement.md) | [Self-improvement workshop](exercises/self-improvement/README.md), P16–P17 |
 | L13 Interpretability (elective) | [interpretability](notes/interpretability.md) | [Interpretability 01](exercises/interpretability/README.md), [Interpretability 02: neuron steering](exercises/interpretability/neuron-steering.md), P18 |
-| Elective: inference | [inference-serving](notes/inference-serving.md) | [Inference 01 labs](exercises/inference/README.md) |
+| Elective: inference | [inference-serving](notes/inference-serving.md) | [Inference 01 labs](exercises/inference/README.md), [Inference 02: serving engine](exercises/inference/serving-engine.md), [Inference 03: production engine](exercises/inference/engine-hands-on.md), P19–P20 |
 
 Milestone outcomes and prerequisites are in the [roadmap](course/ROADMAP.md); project deliverables are in the [project catalog](course/PROJECTS.md).
 

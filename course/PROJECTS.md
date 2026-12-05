@@ -26,6 +26,8 @@ The [schedule](SCHEDULE.md) budgets project work alongside reading and assessmen
 | P16 | L12 | Bounded multi-generation recipe search on the learner's trainer with split roles, a generation ledger and an equal-budget control | 6–9 |
 | P17 | L12 | Verifier-filtered self-training on a toy task with a no-verifier arm, plus one self-improvement claim-ledger row | 6–9 |
 | P18 | L13 (elective) | Hooks and lens check on the learner's decoder, the same hooks ported to GPT-2 small for a neuron steering sweep with random-direction controls, and one audited neuron label from a published explorer | 6–9 |
+| P19 | Inference (elective) | A small serving engine around the learner's decoder: batched decode, a paged KV store, a continuous-batching scheduler and prefix reuse, each checked token-for-token against single-request decoding | 6–9 |
+| P20 | Inference (elective) | One production engine run under a fixed workload with controlled cache state, and a map from the learner's P19 components to that engine's source at a pinned release | 6–9 |
 
 The bounded deliverable may be an intermediate component with its own tests/report. It is not a promise to complete a full Stanford assignment in nine hours. Start with a component whose immediate prerequisites can be demonstrated through a small attempt; teach missing foundations in context before dependent operations. P11 requires a working generation backend; P12's GPU claims require suitable hardware. CPU demonstrations retain narrower labels.
 
@@ -65,3 +67,13 @@ The other loop remains an eight-hour standalone slice. The capstone keeps its fu
 Elective: P18 and L13 are outside the core forecast. Use the [workshop brief](../exercises/interpretability/neuron-steering.md). Budget nine focused hours: two for activation hooks, a lens check and a steering-equivalence check on the learner's decoder, one for porting them to GPT-2 small, one and a half for per-neuron activation statistics and top contexts, two for a steering sweep with random-direction controls, one and a half for auditing one neuron label in [neuron-explorer](https://github.com/lyramakesmusic/neuron-explorer/tree/7ec363d2d9686802a1b4aa7c6d8a2627b1759159) and one for setup, review and repair. The nine hours are included in L13's 15–25 hours; reading-level SAE/J-lens work and the milestone defense use the rest.
 
 Entry evidence: a working decoder (P04) for the first component and L4 comparison habits for the sweep. Everything runs on CPU; pin the `transformers` version and GPT-2 revision at activation. Loading Qwen3.5-4B in the explorer is optional and depends on local memory; the explorer's GPU sweep is outside this slice. At three hours/week the slice takes about three weeks; choose dates at activation after readiness.
+
+## P19–P20 — Serving engines
+
+Elective: both slices are outside the core forecast and belong to the inference elective, which has no milestone ID. They add 12–18 hours if taken.
+
+P19 uses the [serving-engine brief](../exercises/inference/serving-engine.md). Budget nine focused hours: two each for the batched decode loop, the paged KV store, the scheduler and prefix reuse, and one for setup, review and repair. Entry evidence: a decoder with cached decoding that matches its uncached reference (P04 and [Inference 01](../exercises/inference/README.md) Labs A–B) and the Lab C hand traces. Everything runs on CPU with tiny tensors. P19 is the allocator and prefix simulator that Inference 01 left for a later lab.
+
+P20 uses the [engine hands-on brief](../exercises/inference/engine-hands-on.md). It absorbs Inference 01's deferred Lab D and its optional engine experiment; count that work once. Entry evidence: P19's scheduler and paged store, so that there is something of the learner's own to map onto the engine's source. Running a production engine depends on hardware the engine supports, and a GPU run needs an authorized allocation and a bounded run plan under the [compute plan](../operations/COMPUTE.md). Until then the source-mapping half can proceed and the measured half stays pending.
+
+Where criteria match, P19 can supply L2 cache evidence and L8 memory-accounting evidence, counted once. Serving evidence can also count toward a related serving or agent-systems course.
